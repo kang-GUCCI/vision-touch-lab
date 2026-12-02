@@ -2,6 +2,10 @@
 
 카메라가 본 물체를 로봇 손은 어떻게 잡을까요? 팀의 [VISION → TOUCH 연구 보고서](https://dusloop.github.io/vision-torch-report/#map)를 바탕으로 만든 한국어 Streamlit 실험실입니다.
 
+**[웹에서 실험실 바로 열기](https://vision-touch-lab.teallapel8.chatgpt.site/)**
+
+공개 웹앱은 Stlite로 같은 Streamlit 코드를 브라우저에서 실행합니다. 첫 접속에서는 실행 환경을 내려받는 데 시간이 조금 걸릴 수 있어요.
+
 ## 처음이라면
 
 1. **시뮬레이터**에서 폼 블록을 고른 뒤 **잡고 들어 보기**를 누릅니다. 두 서보의 각도, 손가락 사이 거리, 최종 판정을 확인할 수 있습니다.
@@ -24,9 +28,9 @@ Windows PowerShell에서는 두 번째 줄을 `.venv\Scripts\Activate.ps1`로 �
 
 카메라는 브라우저의 권한 허용이 필요하며 HTTPS 또는 localhost에서 동작합니다. 영상은 브라우저 메모리에서 처리되며 서버 전송이나 녹화가 없습니다. **끄기**를 누르거나 웹캠 랩을 나가면 카메라가 종료됩니다.
 
-## 공유용 웹 주소 만들기
+## Streamlit Community Cloud에 별도로 배포하기
 
-GitHub에는 앱의 소스가 올라갑니다. 공유용 HTTPS 주소를 만들려면 [Streamlit Community Cloud 배포 화면](https://share.streamlit.io/)에서 아래 값을 넣고 배포합니다.
+이 저장소에서 별도의 Streamlit Community Cloud 주소를 만들려면 [Streamlit Community Cloud 배포 화면](https://share.streamlit.io/)에서 아래 값을 넣고 배포합니다.
 
 | 항목 | 값 |
 | --- | --- |
