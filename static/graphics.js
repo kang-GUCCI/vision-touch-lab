@@ -79,7 +79,7 @@ function drawFinger(ctx, side, gap, active) {
   segment(ctx, 179, 143, tip + 27, 246, "#74808e");
   rounded(ctx, tip - 14, 248, 16, 50, 4, "#131922", "#505a66");
   for (let y = 254; y < 297; y += 7) {
-    segment(ctx, tip - 12, y, tip + 1, y, active ? "#bc884f" : "#58616c");
+    segment(ctx, tip - 12, y, tip + 1, y, active ? "#94d8b2" : "#58616c");
   }
   hinge(ctx, 156, 125, 25);
   hinge(ctx, tip + 23, 255, 7);
@@ -137,14 +137,14 @@ function renderGripper(canvas, state) {
   ctx.scale(scale, scale);
   const { gap, lift, object, material, result } = state;
   const glow = ctx.createRadialGradient(0, 237, 14, 0, 228, 234);
-  glow.addColorStop(0, "#d5a45729");
-  glow.addColorStop(1, "#d5a45700");
+  glow.addColorStop(0, "#60baa13a");
+  glow.addColorStop(1, "#60baa100");
   ctx.fillStyle = glow;
   ctx.fillRect(-258, 20, 516, 400);
 
   ctx.setLineDash([5, 8]);
-  segment(ctx, 0, 20, 0, 366, "#a9987763");
-  segment(ctx, -219, 269, 219, 269, "#a998773e");
+  segment(ctx, 0, 20, 0, 366, "#88ae9e63");
+  segment(ctx, -219, 269, 219, 269, "#88ae9e3e");
   ctx.setLineDash([]);
   for (const x of [-236, 236]) {
     segment(ctx, x, 95, x, 323, "#546070");
@@ -167,7 +167,7 @@ function renderGripper(canvas, state) {
   rounded(ctx, -187, 68, 374, 31, 5, "#151b23", "#444d57");
   rounded(ctx, -88, 70, 176, 28, 4, "#252b34", "#54575d");
   ctx.font = "12px ui-monospace, monospace";
-  ctx.fillStyle = "#f3c081";
+  ctx.fillStyle = "#bceee0";
   ctx.textAlign = "center";
   ctx.fillText("DOUBLE SERVO", 0, 88);
   for (const x of [-165, 165]) hinge(ctx, x, 82, 7);
@@ -184,7 +184,7 @@ function renderGripper(canvas, state) {
   ctx.textAlign = "center";
   ctx.fillText("A", -236, 87);
   ctx.fillText("B", 236, 87);
-  ctx.fillStyle = "#d1aa7e";
+  ctx.fillStyle = "#bedfd5";
   ctx.fillText("GAP  " + gap.toFixed(1), 0, 379);
 }
 
@@ -201,7 +201,7 @@ function renderChart(canvas, history) {
     ctx.fillText(value > 0 ? "+1" : String(value), 2, y(value) + 4);
     segment(ctx, 26, y(value), width - 6, y(value), "#303541");
   }
-  for (const [key, color] of [["raw", "#7f8ca8"], ["ema", "#f4bd79"]]) {
+  for (const [key, color] of [["raw", "#7f8ca8"], ["ema", "#bceee0"]]) {
     ctx.beginPath();
     history.forEach((sample, index) => {
       const x = 26 + widthChart * index / 31;

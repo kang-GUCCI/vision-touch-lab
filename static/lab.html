@@ -6,6 +6,7 @@
     </a>
     <nav aria-label="실험실 메뉴">
       <a href="#simulator" data-page="simulator" aria-current="page">시뮬레이터</a>
+      <a href="#study" data-page="study">비교 실험</a>
       <a href="#webcam" data-page="webcam">웹캠 랩</a>
       <a href="#guide" data-page="guide">원리 가이드</a>
     </nav>
@@ -13,10 +14,22 @@
   </header>
 
   <main id="simulator" class="page">
-    <div class="page-heading">
-      <div class="eyebrow">GRIPPER SIMULATOR</div>
-      <h1>눈으로 보고,<br><em>로봇 손으로 잡다.</em></h1>
-      <p>물체를 고르고 두 서보의 그리퍼를 움직여 보세요. 같은 물체도 잡는 방식에 따라 결과가 달라집니다.</p>
+    <section class="hero" aria-labelledby="main-title">
+      <img class="hero-photo" src="GRIPPER_CONCEPT_IMAGE" alt="">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> 로봇 파지 연구실</div>
+        <h1 id="main-title">눈으로 짐작하고<br><em>손으로 검증하다.</em></h1>
+        <p>폼 블록을 잡아보고, 같은 각도가 왜 어떤 물체는 놓치고 어떤 물체는 찌그러뜨리는지 알아보세요.</p>
+        <div class="hero-actions">
+          <a class="hero-start" href="#gripper-experiment" id="jump-to-lab">그리퍼 조작하기</a>
+          <a class="hero-secondary" href="#study" data-page="study">제어 방식 비교</a>
+        </div>
+      </div>
+      <span class="hero-caption">두 서보 그리퍼 · 콘셉트 이미지</span>
+    </section>
+    <div id="gripper-experiment" class="section-header">
+      <div><h2 tabindex="-1">그리퍼 시뮬레이터</h2><p>물체를 고르고 잡은 뒤, 같은 물체를 다른 방식으로 다시 잡아보세요.</p></div>
+      <span class="experiment-tag">실시간 모형</span>
     </div>
 
     <div class="lab-grid">
@@ -92,8 +105,67 @@
     </section>
   </main>
 
+  <main id="study" class="page" hidden>
+    <div class="page-heading interior-heading">
+      <div class="eyebrow">CONTROL EXPERIMENT</div>
+      <h1>어느 조건에서<br><em>잘 잡힐까?</em></h1>
+      <p>같은 물체를 두 제어 방식에 넣고 결과를 비교합니다. 너비가 다른 물체 9개에 예측 오차 패턴 4개를 적용해 각 방식에 같은 36건을 시험해요.</p>
+    </div>
+    <div class="study-grid">
+      <section class="panel controls study-controls" aria-labelledby="study-control-title">
+        <div class="panel-heading"><h2 id="study-control-title">실험 조건</h2></div>
+        <fieldset>
+          <legend>시나리오</legend>
+          <div class="preset-buttons">
+            <button type="button" data-study="balance" aria-pressed="true">폼 블록이 눌릴 때</button>
+            <button type="button" data-study="narrow" aria-pressed="false">손가락 사이보다 좁을 때</button>
+            <button type="button" data-study="slippery" aria-pressed="false">아크릴이 미끄러질 때</button>
+          </div>
+        </fieldset>
+        <label class="study-select" for="study-material">물체 <select id="study-material"></select></label>
+        <div class="study-sliders">
+          <label for="study-width"><span>기준 너비 보정</span><input id="study-width" type="range" min="-12" max="12" value="0"><output></output></label>
+          <label for="study-load"><span>기준 하중 대비</span><input id="study-load" type="range" min="40" max="180" step="5" value="100"><output></output></label>
+          <label for="study-error"><span>물성 예측 오차</span><input id="study-error" type="range" min="0" max="75" step="5" value="0"><output></output></label>
+        </div>
+        <p class="help">하중 100%는 물체별 기본 설정입니다. 오차를 높이면 가상 물체 자체는 그대로 두고 제어기에 전달되는 입력만 흔들어요.</p>
+        <button id="study-export" type="button">36건 실험 CSV 저장</button>
+      </section>
+      <section class="panel detail-panel study-output" aria-labelledby="study-result-title">
+        <div class="panel-heading"><h2 id="study-result-title">파지 결과 비교</h2><span class="status">동일 조건 36건</span></div>
+        <div id="study-results" class="study-results">
+          <div data-results="fixed"><span>고정 각도</span><strong>—</strong><span class="trial-count"></span><dl><div><dt>접촉 없음</dt><dd data-result="miss"></dd></div><div><dt>미끄러짐</dt><dd data-result="slip"></dd></div><div><dt>과도한 눌림</dt><dd data-result="squeeze"></dd></div><div><dt>유지</dt><dd data-result="hold"></dd></div></dl></div>
+          <div data-results="adaptive"><span>물성 기반</span><strong>—</strong><span class="trial-count"></span><dl><div><dt>접촉 없음</dt><dd data-result="miss"></dd></div><div><dt>미끄러짐</dt><dd data-result="slip"></dd></div><div><dt>과도한 눌림</dt><dd data-result="squeeze"></dd></div><div><dt>유지</dt><dd data-result="hold"></dd></div></dl></div>
+        </div>
+        <div class="study-insight"><p id="study-summary"></p><p id="study-units" class="help"></p></div>
+        <div class="plot-head"><h3>물체 너비별 유지 횟수</h3><span class="help">막대가 가득 차면 4/4회</span></div>
+        <div id="study-width-plot" class="width-plot" aria-hidden="true"></div>
+        <div class="chart-legend study-legend"><span>고정 각도</span><span>물성 기반</span></div>
+        <details>
+          <summary>그래프 수치 보기</summary>
+          <table><thead><tr><th scope="col">물체 너비</th><th scope="col">고정 각도</th><th scope="col">물성 기반</th></tr></thead><tbody id="study-matrix"></tbody></table>
+        </details>
+      </section>
+    </div>
+    <div class="guide-grid study-notes">
+      <article class="panel detail-panel"><h2>접촉 없음</h2><p>목표 간격이 물체 폭과 비슷하거나 더 넓으면 충분히 닿지 않습니다. 작은 물체에서 자주 생겨요.</p></article>
+      <article class="panel detail-panel"><h2>미끄러짐</h2><p>접촉한 뒤에도, 표면과 눌림이 만들어 내는 가상 지지력이 가상 하중보다 작으면 물체가 빠져요.</p></article>
+      <article class="panel detail-panel"><h2>과도한 눌림</h2><p>물체에 맞는 허용 변형을 넘기면 실패로 기록합니다. 더 많이 닫는다고 항상 유리해지지는 않아요.</p></article>
+    </div>
+    <section class="panel detail-panel research-detail">
+      <h2>이 결과를 읽는 법</h2>
+      <p>유지 비율은 선택한 36건에서 계산한 모형 결과입니다. 가상 너비나 하중의 범위를 바꾸면 비율도 달라져요. 오차가 0%일 때 같은 너비의 네 번은 같은 입력으로 반복됩니다.</p>
+      <details>
+        <summary>계산식과 비교 조건</summary>
+        <p><strong>가상 겹침</strong>은 물체 너비에서 목표 간격을 빼고, 음수를 0으로 처리한 값입니다. 눌림은 겹침에 경도별 변형 비율을 곱해 계산하고, 물체 너비와 경도로 정한 허용 한계와 비교합니다.</p>
+        <p><strong>가상 지지</strong>는 겹침·경도·마찰을 함께 사용합니다. 접촉한 물체의 변형이 한계 이내이고 가상 지지가 기준 하중을 감당할 때 유지로 기록해요. 이 계산의 단위는 모두 가상 단위입니다.</p>
+        <p><strong>공정한 비교</strong>를 위해 두 제어 방식에 같은 너비·하중·입력 벡터를 적용합니다. 물성 기반 방식은 오차가 포함된 경도와 마찰로 목표 간격을 정하지만, 성공 판정에는 가상 물체에 처음 설정한 물성을 사용합니다.</p>
+      </details>
+    </section>
+  </main>
+
   <main id="webcam" class="page" hidden>
-    <div class="page-heading">
+    <div class="page-heading interior-heading">
       <div class="eyebrow">CAMERA &amp; SIGNAL LAB</div>
       <h1>카메라가 보는 <em>작은 창.</em></h1>
       <p>손에 든 물체를 중앙에 두고 조명이나 거리를 바꿔 보세요. 같은 물체도 화면의 신호는 달라집니다.</p>
@@ -118,17 +190,19 @@
           <div><dt>대비</dt><dd>—</dd><dd class="bar"><span></span></dd></div>
           <div><dt>경계 변화</dt><dd>—</dd><dd class="bar"><span></span></dd></div>
         </dl>
-        <p class="help">400ms마다 픽셀을 읽습니다. 위 값은 영상의 특징이며 거칠기·경도·마찰을 예측하려면 팀의 학습 모델과 가중치가 필요합니다.</p>
+        <p class="help">400ms마다 픽셀을 읽어요. 이 값은 밝기·대비·경계의 영상 지표입니다. 실제 물성 예측에는 팀의 학습 모델과 가중치가 필요합니다.</p>
+        <button id="camera-baseline" type="button" disabled>현재 신호를 기준으로 고정</button>
+        <p class="help" id="camera-difference" aria-live="off">기준을 고정한 다음 조명이나 물체 위치를 바꿔 보세요.</p>
       </section>
     </div>
     <section class="panel detail-panel follow-up">
-      <h2>같은 재질을 다른 조명에서 보기</h2>
-      <p>나무나 종이를 중앙에 들고 빛을 가려 보세요. 촉감은 그대로인데 어떤 영상 신호가 달라지나요?</p>
+      <h2>같은 물체, 다른 조명</h2>
+      <p>종이를 중앙에 놓고 기준을 고정하세요. 종이를 움직이지 않은 채 손으로 빛만 가립니다. 촉감은 그대로인데 밝기·대비·경계 중 무엇이 바뀌나요?</p>
     </section>
   </main>
 
   <main id="guide" class="page" hidden>
-    <div class="page-heading">
+    <div class="page-heading interior-heading">
       <div class="eyebrow">RESEARCH GUIDE</div>
       <h1>로봇은 이미지에서<br><em>무엇을 배울까?</em></h1>
       <p>사람이 물건의 겉모습을 보고 촉감을 예상하듯, 팀은 카메라 이미지와 그리퍼의 동작을 연결했습니다.</p>
@@ -148,8 +222,9 @@
       </article>
     </div>
     <section class="panel detail-panel research-detail">
-      <h2>어떤 방식이 더 잘 잡을까?</h2>
-      <p>가상 폼 블록을 고정 각도로 잡고 물성 기반으로 다시 잡아 보세요. 아크릴에서도 같은 비교를 반복하고, 목표 간격이 물체 너비에 얼마나 가까운지 확인해 보세요.</p>
+      <h2>관찰을 검증으로 바꾸기</h2>
+      <p>물체 너비가 커지면 접촉하기 쉬워지지만 눌림 한계를 넘기기도 합니다. 하중이 커지면 같은 조건에서도 더 쉽게 미끄러집니다. 비교 실험에서 한 조건씩 바꿔 어느 실패가 늘어나는지 확인하세요.</p>
+      <p><a href="#study" data-page="study">동일 조건으로 두 제어 방식 비교하기</a></p>
       <details open>
         <summary>팀의 로봇과 이 실험실의 구현 범위</summary>
         <p>팀 보고서에는 로보로보 CPU 보드, 두 서보, 버튼 입력 보정, FCN-ResNet50 기반의 추론 기록이 있습니다. 정연준은 물성으로 목표 위치를 조절한 실험을, 권준현은 저장된 예측값과 고정 각도 동작을 기록했습니다.</p>
@@ -159,6 +234,11 @@
         <summary>지수이동평균과 서보 궤적</summary>
         <p>EMA는 이전 값에 (1−α), 현재 값에 α의 비중을 곱해 합합니다. 시뮬레이터는 400ms마다 표본을 새로 만들고, 잡기를 누르면 그 순간의 EMA 값을 고정합니다.</p>
         <p>두 서보는 공통 시간 비율 t를 사용합니다. 3t²−2t³을 적용해 출발과 도착을 완만하게 만들고, 가상 물체에 닿으면 물체의 가상 경도에 따라 눌리는 정도를 계산합니다.</p>
+      </details>
+      <details>
+        <summary>위치 제어와 힘 피드백</summary>
+        <p>그리퍼가 목표 간격에 도달하면 물체의 단단함과 폭에 따라 힘이 달라질 수 있어요. 힘 센서가 있는 제어기는 접촉 후 힘을 다시 읽고, 너무 많이 누르면 열고 미끄러지면 조절할 수 있습니다. 이 앱의 위치 제어는 잡기 순간 저장한 값을 사용합니다.</p>
+        <p>가상 실험에서는 닫힘이 물체 폭을 넘는 만큼 겹침을 계산합니다. 경도가 높을수록 변형은 줄고, 마찰이 높을수록 같은 겹침에서 물체를 버티기 쉽게 정했습니다. 설정을 바꾸면 어떤 판정이 달라질지 먼저 예상해 보세요.</p>
       </details>
       <details>
         <summary>실물 검증을 위한 실험 설계</summary>

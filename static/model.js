@@ -38,9 +38,10 @@ function assessGrip(plan, object) {
   const overlap = Math.max(0, object.width - plan.target);
   const compression = overlap * mix(0.86, 0.24, hardness);
   const support = overlap * mix(0.44, 1.08, hardness) * mix(0.18, 0.94, friction);
-  const excess = compression > object.width * mix(0.13, 0.05, hardness);
-  const result = overlap <= 0.05 ? "miss" : excess ? "squeeze" : support < object.load * 7 ? "slip" : "hold";
-  return { result, gap: Math.max(plan.target, object.width) - compression };
+  const limit = object.width * mix(0.13, 0.05, hardness);
+  const demand = object.load * 7;
+  const result = overlap <= 0.05 ? "miss" : compression > limit ? "squeeze" : support < demand ? "slip" : "hold";
+  return { result, gap: Math.max(plan.target, object.width) - compression, compression, limit, support, demand };
 }
 
 function servoAngles(gap) {

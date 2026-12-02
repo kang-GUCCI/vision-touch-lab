@@ -13,7 +13,7 @@ export default function mount({ parentElement }) {
     fixed: "보고서의 고정 각도 동작을 모사합니다. 모든 물체에 같은 닫힘 위치를 명령합니다.",
     adaptive: "체험용 규칙으로 경도·마찰은 닫힘 위치를, 거칠기·경도는 닫히는 시간을 바꿉니다.",
   };
-  const pageNames = ["simulator", "webcam", "guide"];
+  const pageNames = ["simulator", "study", "webcam", "guide"];
   let page = "";
   let material = "foam";
   let input = [...MATERIALS[material].values];
@@ -37,6 +37,8 @@ export default function mount({ parentElement }) {
   let cameraRequest = 0;
   let cameraAnimation = 0;
   let lastSample = -Infinity;
+  let cameraSignals;
+  let cameraBaseline;
 
   function mode() {
     return find("input[name='mode']:checked").value;
@@ -191,7 +193,13 @@ export default function mount({ parentElement }) {
       result = trial.result;
       const finishTrial = () => {
         setStage("done", OUTCOMES[result].title);
-        showOutcome(OUTCOMES[result].title, OUTCOMES[result].text, result);
+        const explanation = {
+          miss: "목표 간격 " + trial.target.toFixed(1) + " / 물체 너비 " + MATERIALS[material].width,
+          squeeze: "가상 눌림 " + trial.compression.toFixed(1) + " / 허용 한계 " + trial.limit.toFixed(1),
+          slip: "가상 지지 " + trial.support.toFixed(1) + " / 필요한 지지 " + trial.demand.toFixed(1),
+          hold: "가상 지지 " + trial.support.toFixed(1) + " / 필요한 지지 " + trial.demand.toFixed(1),
+        };
+        showOutcome(OUTCOMES[result].title, OUTCOMES[result].text + " " + explanation[result], result);
         recordTrial(trial, "그리퍼");
         drawStage();
       };
@@ -271,13 +279,7 @@ export default function mount({ parentElement }) {
       trial.time, trial.source, trial.object, trial.mode, ...trial.frozen.map((n) => n.toFixed(3)),
       trial.target.toFixed(2), trial.gap.toFixed(2), (trial.duration / 1000).toFixed(3), trial.result,
     ]);
-    const csv = [header, ...rows].map((row) => row.join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "vision-touch-trials.csv";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadCsv("vision-touch-trials.csv", [header, ...rows]);
   };
 
   function setCameraStatus(status, message, running = false) {
@@ -287,6 +289,15 @@ export default function mount({ parentElement }) {
   }
 
   function updateCameraSignals(values) {
+    cameraSignals = values;
+    find("#camera-baseline").disabled = !values;
+    if (values && cameraBaseline) {
+      const change = values.map((value, i) => {
+        const amount = (value - cameraBaseline[i]) * 100;
+        return (amount >= 0 ? "+" : "") + amount.toFixed(1);
+      });
+      find("#camera-difference").textContent = "기준 대비 (퍼센트포인트) · 밝기 " + change[0] + " · 대비 " + change[1] + " · 경계 " + change[2];
+    }
     all("#image-signals > div").forEach((row, index) => {
       const fraction = values?.[index];
       row.querySelector("dd").textContent = fraction === undefined ? "—" : (fraction * 100).toFixed(1) + "%";
@@ -305,6 +316,8 @@ export default function mount({ parentElement }) {
     find("#camera-stop").disabled = true;
     cameraFrame.getContext("2d").clearRect(0, 0, cameraFrame.width, cameraFrame.height);
     cropContext.clearRect(0, 0, crop.width, crop.height);
+    cameraBaseline = null;
+    find("#camera-difference").textContent = "기준을 고정한 다음 조명이나 물체 위치를 바꿔 보세요.";
     updateCameraSignals();
     setCameraStatus("꺼짐", message);
   }
@@ -386,6 +399,11 @@ export default function mount({ parentElement }) {
     }
   };
   find("#camera-stop").onclick = () => stopCamera();
+  find("#camera-baseline").onclick = () => {
+    if (!cameraSignals) return;
+    cameraBaseline = [...cameraSignals];
+    updateCameraSignals(cameraSignals);
+  };
 
   function navigate(target, focus = false) {
     if (!pageNames.includes(target)) target = "simulator";
@@ -401,7 +419,7 @@ export default function mount({ parentElement }) {
       const heading = find("#" + page + " h1");
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
-      window.scrollTo({ top: 0 });
+      find("#" + page).scrollIntoView({ block: "start" });
     }
     if (page === "simulator") {
       drawStage();
@@ -420,6 +438,13 @@ export default function mount({ parentElement }) {
     };
   }
 
+  find("#jump-to-lab").onclick = (event) => {
+    event.preventDefault();
+    const target = find("#gripper-experiment");
+    target.scrollIntoView({ block: "start", behavior: reducedMotion.matches ? "instant" : "smooth" });
+    target.querySelector("h2").focus({ preventScroll: true });
+  };
+  mountStudy(parentElement);
   showPropertyValues();
   setStage(stage, "잡기 대기");
   restorePage();
