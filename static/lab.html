@@ -1,0 +1,172 @@
+<div class="workbench" lang="ko">
+  <header class="topbar">
+    <a class="brand" href="#simulator" data-page="simulator" aria-label="Vision Touch Lab 홈">
+      <span class="brand-icon" aria-hidden="true"><i></i></span>
+      <span>VISION<span class="brand-arrow">→</span>TOUCH <strong>LAB</strong></span>
+    </a>
+    <nav aria-label="실험실 메뉴">
+      <a href="#simulator" data-page="simulator" aria-current="page">시뮬레이터</a>
+      <a href="#webcam" data-page="webcam">웹캠 랩</a>
+      <a href="#guide" data-page="guide">원리 가이드</a>
+    </nav>
+    <a class="source-link" href="https://dusloop.github.io/vision-torch-report/#map" target="_blank" rel="noopener">팀 보고서 ↗</a>
+  </header>
+
+  <main id="simulator" class="page">
+    <div class="page-heading">
+      <div class="eyebrow">GRIPPER SIMULATOR</div>
+      <h1>눈으로 보고,<br><em>로봇 손으로 잡다.</em></h1>
+      <p>물체를 고르고 두 서보의 그리퍼를 움직여 보세요. 같은 물체도 잡는 방식에 따라 결과가 달라집니다.</p>
+    </div>
+
+    <div class="lab-grid">
+      <section class="panel stage" aria-labelledby="stage-title">
+        <div class="panel-heading"><h2 id="stage-title">그리퍼 뷰</h2><span id="stage-state" class="status" role="status">잡기 대기</span></div>
+        <div class="gripper-view">
+          <canvas id="gripper" role="img" aria-label="두 서보와 손가락, 선택한 가상 물체를 표시하는 그리퍼 모형"></canvas>
+          <span class="view-tag">정면도 · FRONT</span>
+          <span class="view-scale">교육용 모형</span>
+        </div>
+        <dl class="telemetry">
+          <div><dt>왼쪽 서보</dt><dd id="left-angle">38.0°</dd></div>
+          <div><dt>오른쪽 서보</dt><dd id="right-angle">142.0°</dd></div>
+          <div><dt>손가락 간격</dt><dd id="grip-gap">102.0<small> 가상 단위</small></dd></div>
+        </dl>
+      </section>
+
+      <section class="panel controls" aria-labelledby="control-title">
+        <div class="panel-heading"><h2 id="control-title">실험 컨트롤</h2></div>
+        <fieldset>
+          <legend>물체 선택</legend>
+          <div id="material-buttons" class="materials"></div>
+        </fieldset>
+        <fieldset>
+          <legend>제어 방식</legend>
+          <div class="mode-switch">
+            <label><input type="radio" name="mode" value="fixed" checked><span>고정 각도</span></label>
+            <label><input type="radio" name="mode" value="adaptive"><span>물성 기반</span></label>
+          </div>
+        </fieldset>
+        <p class="help mode-help" id="mode-help">보고서의 고정 각도 동작을 모사합니다. 모든 물체에 같은 닫힘 위치를 명령합니다.</p>
+        <div class="actions">
+          <button class="primary" id="grip" type="button">잡고 들어 보기</button>
+          <button id="release" type="button" disabled>열기</button>
+        </div>
+        <div class="outcome" id="outcome" role="status">
+          <strong id="outcome-title">첫 파지 실험</strong>
+          <p id="outcome-text">폼 블록을 고정 각도로 잡은 뒤 물성 기반 방식과 비교해 보세요.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="lab-grid detail-grid">
+      <section class="panel detail-panel" aria-labelledby="signal-title">
+        <div class="panel-heading"><h2 id="signal-title">가상 물성 입력</h2><span class="mono quiet">−1.00 ~ +1.00</span></div>
+        <div id="material-sliders" class="sliders"></div>
+        <div class="snapshot">
+          <strong>잡기 순간 저장값</strong>
+          <output id="snapshot-value">잡기 전에는 저장값이 없습니다.</output>
+        </div>
+      </section>
+      <section class="panel detail-panel" aria-labelledby="filter-title">
+        <div class="panel-heading"><h2 id="filter-title">영상 예측 신호 모형</h2><span class="mono quiet">400 ms</span></div>
+        <canvas class="chart" id="signal-chart" role="img" aria-label="가상 경도 원본과 EMA 신호를 비교하는 실시간 그래프"></canvas>
+        <div class="chart-legend"><span>가상 경도 원본</span><span>EMA 적용</span></div>
+        <div class="filter-options">
+          <label class="check"><input type="checkbox" id="noise"> 영상 흔들림 추가</label>
+          <label class="alpha" for="alpha">EMA α <input id="alpha" type="range" min="0.05" max="1" step="0.05" value="0.30"><output id="alpha-value">0.30</output></label>
+        </div>
+        <p class="help">α가 낮으면 더 부드럽게 움직이고 새 입력에는 천천히 반응합니다.</p>
+      </section>
+    </div>
+
+    <section class="panel detail-panel history" aria-labelledby="comparison-title">
+      <div class="panel-heading"><h2 id="comparison-title">같은 조건에서 비교하기</h2></div>
+      <p class="help">선택한 물체와 현재 EMA 입력을 두 방식에 똑같이 적용합니다. 결과는 교육용 모형에서 계산합니다.</p>
+      <div class="actions compare-controls"><button id="compare" type="button">두 방식 비교</button><button id="export" type="button" disabled>실험 기록 CSV</button></div>
+      <div id="comparison" aria-live="polite" hidden></div>
+      <details>
+        <summary>최근 실행 기록</summary>
+        <ol id="history-list"><li>아직 완료한 동작이 없습니다.</li></ol>
+      </details>
+    </section>
+  </main>
+
+  <main id="webcam" class="page" hidden>
+    <div class="page-heading">
+      <div class="eyebrow">CAMERA &amp; SIGNAL LAB</div>
+      <h1>카메라가 보는 <em>작은 창.</em></h1>
+      <p>손에 든 물체를 중앙에 두고 조명이나 거리를 바꿔 보세요. 같은 물체도 화면의 신호는 달라집니다.</p>
+    </div>
+    <div class="lab-grid">
+      <section class="panel stage" aria-labelledby="camera-title">
+        <div class="panel-heading"><h2 id="camera-title">카메라 프리뷰</h2><span id="camera-status" class="status" role="status">꺼짐</span></div>
+        <div class="camera-view">
+          <canvas id="camera-frame" role="img" aria-label="중앙에 관심 영역이 표시된 카메라 영상"></canvas>
+          <div id="camera-placeholder"><span aria-hidden="true">⌖</span><strong>카메라를 켜면 이곳에 표시됩니다</strong></div>
+          <video id="camera-video" muted playsinline hidden></video>
+          <span class="view-tag">ROI · 가로 40% / 세로 50%</span>
+        </div>
+        <div class="camera-actions"><div class="actions"><button class="primary" id="camera-start" type="button">카메라 켜기</button><button id="camera-stop" type="button" disabled>끄기</button></div>
+        <p class="help" id="camera-message" role="status">카메라 영상은 내 브라우저에서만 처리됩니다.</p></div>
+      </section>
+      <section class="panel controls" aria-labelledby="image-signal-title">
+        <div class="panel-heading"><h2 id="image-signal-title">ROI 영상 신호</h2><span class="mono quiet">224 × 224</span></div>
+        <div class="crop"><canvas id="crop" width="224" height="224" role="img" aria-label="정사각형으로 변환한 224×224 관심 영역"></canvas></div>
+        <dl id="image-signals" class="image-signals">
+          <div><dt>밝기</dt><dd>—</dd><dd class="bar"><span></span></dd></div>
+          <div><dt>대비</dt><dd>—</dd><dd class="bar"><span></span></dd></div>
+          <div><dt>경계 변화</dt><dd>—</dd><dd class="bar"><span></span></dd></div>
+        </dl>
+        <p class="help">400ms마다 픽셀을 읽습니다. 위 값은 영상의 특징이며 거칠기·경도·마찰을 예측하려면 팀의 학습 모델과 가중치가 필요합니다.</p>
+      </section>
+    </div>
+    <section class="panel detail-panel follow-up">
+      <h2>같은 재질을 다른 조명에서 보기</h2>
+      <p>나무나 종이를 중앙에 들고 빛을 가려 보세요. 촉감은 그대로인데 어떤 영상 신호가 달라지나요?</p>
+    </section>
+  </main>
+
+  <main id="guide" class="page" hidden>
+    <div class="page-heading">
+      <div class="eyebrow">RESEARCH GUIDE</div>
+      <h1>로봇은 이미지에서<br><em>무엇을 배울까?</em></h1>
+      <p>사람이 물건의 겉모습을 보고 촉감을 예상하듯, 팀은 카메라 이미지와 그리퍼의 동작을 연결했습니다.</p>
+    </div>
+    <div class="guide-grid">
+      <article class="panel detail-panel">
+        <span class="eyebrow">VISION</span><h2>물체가 있는 부분만 보기</h2>
+        <p>관심 영역(ROI)은 카메라 이미지에서 물체를 놓는 가운데 부분입니다. 보고서는 가로 40%, 세로 50%의 ROI와 224×224 입력 전처리를 기록합니다.</p>
+      </article>
+      <article class="panel detail-panel">
+        <span class="eyebrow">PREDICTION</span><h2>촉감을 세 숫자로 표현하기</h2>
+        <p>거칠기는 표면이 얼마나 울퉁불퉁한지, 경도는 얼마나 단단한지, 마찰은 얼마나 잘 미끄러지는지 나타냅니다. 팀은 PyTorch 기반 추론과 −1~1 출력 정규화를 기록했습니다.</p>
+      </article>
+      <article class="panel detail-panel">
+        <span class="eyebrow">CONTROL</span><h2>두 손가락 함께 움직이기</h2>
+        <p>서보모터 두 개가 손가락을 반대 방향으로 움직입니다. 잡기 버튼을 누른 순간의 입력을 저장해, 움직이는 중 화면이 흔들려도 같은 목표를 유지합니다.</p>
+      </article>
+    </div>
+    <section class="panel detail-panel research-detail">
+      <h2>어떤 방식이 더 잘 잡을까?</h2>
+      <p>가상 폼 블록을 고정 각도로 잡고 물성 기반으로 다시 잡아 보세요. 아크릴에서도 같은 비교를 반복하고, 목표 간격이 물체 너비에 얼마나 가까운지 확인해 보세요.</p>
+      <details open>
+        <summary>팀의 로봇과 이 실험실의 구현 범위</summary>
+        <p>팀 보고서에는 로보로보 CPU 보드, 두 서보, 버튼 입력 보정, FCN-ResNet50 기반의 추론 기록이 있습니다. 정연준은 물성으로 목표 위치를 조절한 실험을, 권준현은 저장된 예측값과 고정 각도 동작을 기록했습니다.</p>
+        <p>이 실험실의 물성값과 서보 각도, 가상 하중 및 파지 판정 기준은 체험용으로 설정했습니다. 실제 파지력(N), 마찰계수, 예측 정확도, 파지 성공률은 별도의 실험으로 측정해야 합니다.</p>
+      </details>
+      <details>
+        <summary>지수이동평균과 서보 궤적</summary>
+        <p>EMA는 이전 값에 (1−α), 현재 값에 α의 비중을 곱해 합합니다. 시뮬레이터는 400ms마다 표본을 새로 만들고, 잡기를 누르면 그 순간의 EMA 값을 고정합니다.</p>
+        <p>두 서보는 공통 시간 비율 t를 사용합니다. 3t²−2t³을 적용해 출발과 도착을 완만하게 만들고, 가상 물체에 닿으면 물체의 가상 경도에 따라 눌리는 정도를 계산합니다.</p>
+      </details>
+      <details>
+        <summary>실물 검증을 위한 실험 설계</summary>
+        <p>같은 물체, 질량, 위치, 조명에서 고정 각도와 물성 기반 동작을 번갈아 여러 번 실행합니다. 힘 센서로 최대 힘을 기록하고, 미끄러짐·변형 여부를 비교합니다. 학습에 쓰지 않은 물체에서도 반복하면 새로운 물체에 대한 성능을 확인할 수 있습니다.</p>
+      </details>
+      <p class="help"><a href="https://dusloop.github.io/vision-torch-report/#map" target="_blank" rel="noopener">VISION → TOUCH 원본 연구 보고서 ↗</a></p>
+    </section>
+  </main>
+
+  <footer><span>VISION → TOUCH LAB</span><span>보고서 기반 교육용 시뮬레이션</span></footer>
+</div>
